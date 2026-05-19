@@ -1,0 +1,87 @@
+# Pre-commit configuration for Python project
+# All tools pinned to specific versions for reproducibility
+
+default_language_version:
+  python: python3.12
+
+repos:
+  # Code formatting - Black
+  - repo: https://github.com/psf/black
+    rev: 24.4.2
+    hooks:
+      - id: black
+        name: black (code formatter)
+        language_version: python3.12
+        args: [--check, --diff]
+
+  # Import sorting - isort
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        name: isort (import sorter)
+        language_version: python3.12
+        args: [--check-only, --diff]
+
+  # Fast Python linter - Ruff
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.4.5
+    hooks:
+      - id: ruff
+        name: ruff (linter)
+        language_version: python3.12
+        args: [--fix, --exit-non-zero-on-fix]
+
+  # Static type checking - mypy
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.10.0
+    hooks:
+      - id: mypy
+        name: mypy (static type checker)
+        language_version: python3.12
+        args: [--strict, --ignore-missing-imports]
+        additional_dependencies:
+          - mypy==1.10.0
+          - types-requests==2.31.0.20240521
+
+  # Dead code detection - vulture
+  - repo: https://github.com/jendrikseipp/vulture
+    rev: v2.11
+    hooks:
+      - id: vulture
+        name: vulture (dead code detector)
+        language_version: python3.12
+        args: [--min-confidence, "90"]
+
+  # Dependency security audit - pip-audit
+  - repo: https://github.com/pypa/pip-audit
+    rev: 2.7.3
+    hooks:
+      - id: pip-audit
+        name: pip-audit (dependency vulnerability scanner)
+        language_version: python3.12
+        args: [--strict, --format, json]
+
+  # Secret detection - gitleaks
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.4
+    hooks:
+      - id: gitleaks
+        name: gitleaks (secret scanner)
+        args: [--source, ., --verbose, --redact]
+
+  # YAML linting
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.35.1
+    hooks:
+      - id: yamllint
+        name: yamllint (YAML linter)
+        args: [--strict, -c, .yamllint.yml]
+
+  # Markdown linting
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.39.0
+    hooks:
+      - id: markdownlint
+        name: markdownlint (Markdown linter)
+        args: [--fix]

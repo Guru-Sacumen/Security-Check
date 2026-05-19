@@ -1,0 +1,347 @@
+# PR Validation Pipeline - No AWS Required
+# Runs on pull requests to check security, dead code, and quality
+# All jobs run in parallel for speed, with a final gate job
+
+name: PR Validation
+
+# Trigger on pull requests to main branch
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
+
+# Cancel in-progress runs for the same PR
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Security / SAST
+  security-sast:
+    name: Security / SAST
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@0a7c8c1d4e1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e
+        with:
+          python-version: '3.12'
+
+      - name: Cache pip dependencies
+        uses: actions/cache@ab5e6d0c8bbe0527394b72b4c4d5b5d2e1f2a3b4c
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install Semgrep
+        run: |
+          set -euo pipefail
+          pip install semgrep==1.45.0
+
+      - name: Run Semgrep SAST scan
+        run: |
+          set -euo pipefail
+          semgrep scan \
+            --config=auto \
+            --json \
+            --output=semgrep-report.json \
+            --severity=ERROR \
+            --severity=WARNING \
+            .
+
+      - name: Upload SARIF to GitHub Security
+        uses: github/codeql-action/upload-sarif@f0df3d875a09e1e9607d6753c4e3c1b1d1e1f2a3
+        if: always()
+        with:
+          sarif_file: semgrep-report.json
+          category: semgrep
+
+  # Security / Dependencies
+  security-dependencies:
+    name: Security / Dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+
+      - name: Set up Python
+        uses: actions/setup-python@0a7c8c1d4e1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e
+        with:
+          python-version: '3.12'
+
+      - name: Cache pip dependencies
+        uses: actions/cache@ab5e6d0c8bbe0527394b72b4c4d5b5d2e1f2a3b4c
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install pip-audit
+        run: |
+          set -euo pipefail
+          pip install pip-audit==2.7.3
+
+      - name: Run pip-audit
+        run: |
+          set -euo pipefail
+          pip-audit \
+            --strict \
+            --format=json \
+            --output=pip-audit-report.json \
+            --desc
+
+      - name: Install OSV Scanner
+        run: |
+          set -euo pipefail
+          wget -O /tmp/osv-scanner https://github.com/google/osv-scanner/releases/download/v1.6.2/osv-scanner_1.6.2_linux_amd64
+          chmod +x /tmp/osv-scanner
+
+      - name: Run OSV Scanner
+        run: |
+          set -euo pipefail
+          /tmp/osv-scanner scan \
+            --json \
+            --output=osv-report.json \
+            --lockfile=requirements.txt \
+            .
+
+  # Security / Secrets
+  security-secrets:
+    name: Security / Secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+        with:
+          fetch-depth: 0
+
+      - name: Install Gitleaks
+        run: |
+          set -euo pipefail
+          wget -O /tmp/gitleaks https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64
+          chmod +x /tmp/gitleaks
+
+      - name: Run Gitleaks on PR diff
+        run: |
+          set -euo pipefail
+          /tmp/gitleaks detect \
+            --source=. \
+            --log-level=info \
+            --report-format=json \
+            --report-path=gitleaks-report.json \
+            --redact \
+            --diff
+
+  # Tests / Unit
+  tests-unit:
+    name: Tests / Unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+
+      - name: Set up Python
+        uses: actions/setup-python@0a7c8c1d4e1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e
+        with:
+          python-version: '3.12'
+
+      - name: Cache pip dependencies
+        uses: actions/cache@ab5e6d0c8bbe0527394b72b4c4d5b5d2e1f2a3b4c
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          pip install pytest==8.2.0 pytest-cov==5.0.0
+
+      - name: Install project dependencies
+        run: |
+          set -euo pipefail
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+
+      - name: Run pytest with coverage
+        run: |
+          set -euo pipefail
+          pytest \
+            --cov=. \
+            --cov-report=xml \
+            --cov-report=term-missing \
+            --cov-fail-under=80 \
+            --junitxml=junit.xml \
+            --verbose \
+            .
+
+      - name: Publish coverage to PR
+        uses: codecov/codecov-action@8d7638e18bc5ef55bf935e4f8a3e86cfb4882397
+        if: always()
+        with:
+          files: coverage.xml
+          fail_ci_if_error: false
+
+  # Quality / Dead Code
+  quality-dead-code:
+    name: Quality / Dead Code
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+
+      - name: Set up Python
+        uses: actions/setup-python@0a7c8c1d4e1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e
+        with:
+          python-version: '3.12'
+
+      - name: Cache pip dependencies
+        uses: actions/cache@ab5e6d0c8bbe0527394b72b4c4d5b5d2e1f2a3b4c
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install vulture
+        run: |
+          set -euo pipefail
+          pip install vulture==2.11 deptry==0.20.0
+
+      - name: Run vulture
+        run: |
+          set -euo pipefail
+          vulture . --min-confidence 90 --output vulture-report.txt
+
+      - name: Run deptry
+        run: |
+          set -euo pipefail
+          deptry . --output-format=json > deptry-report.json
+
+  # Quality / Lint
+  quality-lint:
+    name: Quality / Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+
+      - name: Set up Python
+        uses: actions/setup-python@0a7c8c1d4e1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e
+        with:
+          python-version: '3.12'
+
+      - name: Cache pip dependencies
+        uses: actions/cache@ab5e6d0c8bbe0527394b72b4c4d5b5d2e1f2a3b4c
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install ruff and mypy
+        run: |
+          set -euo pipefail
+          pip install ruff==0.4.5 mypy==1.10.0
+
+      - name: Run ruff
+        run: |
+          set -euo pipefail
+          ruff check . --output-format=json > ruff-report.json
+
+      - name: Run mypy strict
+        run: |
+          set -euo pipefail
+          mypy . --strict --ignore-missing-imports --json-report=mypy-report
+
+  # Pipeline / Gate
+  pipeline-gate:
+    name: Pipeline / Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    
+    needs:
+      - security-sast
+      - security-dependencies
+      - security-secrets
+      - tests-unit
+      - quality-dead-code
+      - quality-lint
+    
+    if: always()
+    
+    steps:
+      - name: Check job statuses
+        run: |
+          set -euo pipefail
+          echo "Checking all validation job statuses..."
+          
+          if [ "${{ needs.security-sast.result }}" != "success" ]; then
+            echo "FAIL: Security / SAST job result: ${{ needs.security-sast.result }}"
+            exit 1
+          fi
+          
+          if [ "${{ needs.security-dependencies.result }}" != "success" ]; then
+            echo "FAIL: Security / Dependencies job result: ${{ needs.security-dependencies.result }}"
+            exit 1
+          fi
+          
+          if [ "${{ needs.security-secrets.result }}" != "success" ]; then
+            echo "FAIL: Security / Secrets job result: ${{ needs.security-secrets.result }}"
+            exit 1
+          fi
+          
+          if [ "${{ needs.tests-unit.result }}" != "success" ]; then
+            echo "FAIL: Tests / Unit job result: ${{ needs.tests-unit.result }}"
+            exit 1
+          fi
+          
+          if [ "${{ needs.quality-dead-code.result }}" != "success" ]; then
+            echo "FAIL: Quality / Dead Code job result: ${{ needs.quality-dead-code.result }}"
+            exit 1
+          fi
+          
+          if [ "${{ needs.quality-lint.result }}" != "success" ]; then
+            echo "FAIL: Quality / Lint job result: ${{ needs.quality-lint.result }}"
+            exit 1
+          fi
+          
+          echo "SUCCESS: All validation jobs passed"
+          echo "PR is ready for merge"
