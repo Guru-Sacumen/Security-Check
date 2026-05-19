@@ -1,0 +1,109 @@
+/* Custom styles for react-phone-number-input to match ConnectX design */
+
+.PhoneInput {
+  width: 100%;
+}
+
+.PhoneInputInput {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  transition: all 0.3s ease;
+  outline: none;
+  background-color: white;
+}
+
+.PhoneInputInput:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.PhoneInputInput:hover {
+  border-color: #9ca3af;
+}
+
+.PhoneInputCountry {
+  margin-right: 8px;
+}
+
+.PhoneInputCountrySelect {
+  padding: 8px 12px;
+  border: 2px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.PhoneInputCountrySelect:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.PhoneInputCountrySelect:hover {
+  border-color: #9ca3af;
+}
+
+/* Error state styles */
+.phone-input-error .PhoneInputInput {
+  border-color: #ef4444;
+}
+
+.phone-input-error .PhoneInputInput:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+}
+
+.phone-input-error .PhoneInputInput:hover {
+  border-color: #ef4444;
+}
+
+.phone-input-error .PhoneInputCountrySelect {
+  border-color: #ef4444;
+}
+
+.phone-input-error .PhoneInputCountrySelect:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+}
+
+.phone-input-error .PhoneInputCountrySelect:hover {
+  border-color: #ef4444;
+}
+
+/* Disabled state */
+.PhoneInputInput:disabled {
+  background-color: #f3f4f6;
+  border-color: #e5e7eb;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+.PhoneInputCountrySelect:disabled {
+  background-color: #f3f4f6;
+  border-color: #e5e7eb;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .PhoneInput {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .PhoneInputCountry {
+    width: 100%;
+  }
+  
+  .PhoneInputCountrySelect {
+    width: 100%;
+  }
+}

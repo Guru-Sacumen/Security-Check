@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+.ai-testing-wrapper {
+  background-color: #F8FAFC;
+  color: #0F172A;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: 'Inter', sans-serif;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.ai-testing-grid {
+  gap: 12px;
+}
+
+.ai-testing-card {
+  border-radius: .75rem;
+  border-width: 1px;
+  border-color: #d4d4d499;
+  background-color: #fafafa;
+  --tw-shadow: var(--shadow-sm);
+  --tw-shadow-colored: var(--shadow-sm);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  transition: all .3s cubic-bezier(.22,1,.36,1);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 100px;
+  cursor: pointer;
+}
+
+.ai-testing-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.ai-testing-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.ai-testing-card-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.ai-testing-card-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-testing-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 0px;
+  border-radius: 12px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  margin-right: auto;
+}
+
+.ai-testing-pagination {
+  margin-top: 28px;
+  padding-top: 16px;
+}
+
+.ai-testing-wrapper .ib-pagination-btn {
+  background: rgba(242, 243, 245, 0.95);
+  border: 1px solid #d8dae0;
+  color: #000000;
+  border-radius: 9999px;
+  box-shadow: none;
+}
+
+.ai-testing-wrapper .ib-pagination-btn:hover:not(:disabled) {
+  color: #111827;
+  background: rgba(242, 243, 245, 0.95);
+}
+
+.ai-testing-wrapper .ib-pagination-btn-active {
+  background: #4c44e4 !important;
+  border-color: #4c44e4 !important;
+  color: #EBF0FF !important;
+}
+
+.ai-testing-wrapper .ib-pagination-btn:disabled {
+  background: rgba(242, 243, 245, 0.95);
+  color: #c5cada;
+  border-color: #d8dae0;
+}

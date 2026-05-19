@@ -1,0 +1,364 @@
+/* ConnectX Theme System - CSS Variables */
+/* Updated with new purple/green/orange brand palette */
+
+/* Import Inter font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+/* DARK THEME — default for most modules */
+.theme-dark {
+  --bg-page       : #f5f5f5;
+  --bg-card       : #1a1f2e;
+  --bg-sidebar    : #171717;
+  --bg-light      : #334155;
+  --border        : #171717;
+  --border-light  : #374151;
+  --text-primary  : #fafafa;
+  --text-muted    : #94a3b8;
+  --text-light    : #6b7280;
+  --text-sidebar  : rgba(255, 255, 255, 0.8);
+  --text-sidebar-dimmed: rgba(255, 255, 255, 0.6);
+  --brand-purple  : #8B5CF6;
+  --brand-green   : #10B981;
+  --brand-orange  : #F59E0B;
+  --brand-blue    : #00B4D8;
+  --brand-hover   : #334155;
+  --success       : #10b981;
+  --warning       : #f59e0b;
+  --danger        : #ef4444;
+  --info          : #3b82f6;
+}
+
+/* LIGHT THEME — default theme with new palette */
+.theme-light {
+  --bg-page       : #f5f5f5;
+  --bg-card       : #fafafa;
+  --bg-sidebar    : #171717;
+  --bg-light      : #F1F5F9;
+  --border        : #E2E8F0;
+  --border-light  : #CBD5E1;
+  --text-primary  : #171717;
+  --text-muted    : #64748B;
+  --text-light    : #94A3B8;
+  --text-sidebar  : rgba(255, 255, 255, 0.8);
+  --text-sidebar-dimmed: rgba(255, 255, 255, 0.6);
+  --brand-purple  : #8B5CF6;
+  --brand-green   : #10B981;
+  --brand-orange  : #F59E0B;
+  --brand-blue    : #00B4D8;
+  --brand-hover   : #F1F5F9;
+  --success       : #10b981;
+  --warning       : #f59e0b;
+  --danger        : #ef4444;
+  --info          : #3b82f6;
+}
+
+/* PRIORITY COLORS — tickets, used across modules */
+:root {
+  --priority-p1   : #ef4444;   /* critical */
+  --priority-p2   : #f59e0b;   /* high     */
+  --priority-p3   : #3b82f6;   /* medium   */
+  --priority-p4   : #94a3b8;   /* low      */
+}
+
+/* Apply theme variables to common elements */
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Card backgrounds */
+.card, .bg-card {
+  background-color: var(--bg-card);
+  border-color: var(--border);
+}
+
+/* Sidebar */
+.sidebar, .bg-sidebar {
+  background-color: var(--bg-sidebar);
+}
+
+/* Text colors */
+.text-primary {
+  color: var(--text-primary);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-sidebar {
+  color: var(--text-sidebar);
+}
+
+.text-sidebar-dimmed {
+  color: var(--text-sidebar-dimmed);
+}
+
+/* Brand colors */
+.bg-brand-primary {
+  background-color: var(--brand-primary);
+}
+
+.bg-brand-hover:hover {
+  background-color: var(--brand-hover);
+}
+
+/* Status colors */
+.text-success {
+  color: var(--success);
+}
+
+.text-warning {
+  color: var(--warning);
+}
+
+.text-danger {
+  color: var(--danger);
+}
+
+.text-info {
+  color: var(--info);
+}
+
+/* Border utilities */
+.border-theme {
+  border-color: var(--border);
+}
+
+/* Priority colors */
+.priority-p1 {
+  color: var(--priority-p1);
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+.priority-p2 {
+  color: var(--priority-p2);
+  background-color: rgba(245, 158, 11, 0.1);
+}
+
+.priority-p3 {
+  color: var(--priority-p3);
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+.priority-p4 {
+  color: var(--priority-p4);
+  background-color: rgba(148, 163, 184, 0.1);
+}
+
+/* Shared app shell/sidebar layout */
+:root {
+  --sidebar-w: 256px;
+}
+
+.app-shell {
+  min-height: 100vh;
+  background: var(--bg-page);
+}
+
+.app-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--sidebar-w);
+  height: 100vh;
+  z-index: 100;
+  background: #f8f8fb;
+  border-right: 1px solid #e2e5ec;
+}
+
+.app-sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid #e3e6ef;
+  border-bottom: 1px solid #e3e6ef;
+}
+
+.app-main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+}
+
+/* Sidebar visual system */
+.theme-light .app-sidebar {
+  background:linear-gradient(180deg, #eff0f400 0%, #edf2f2);
+  border-right: 1px solid #e2e5ec;
+  color: #111827;
+}
+
+.theme-dark .app-sidebar {
+  background: linear-gradient(180deg, #0e1628 0%, #0b1324 100%);
+  border-right: 1px solid #27354a;
+  color: #e6edf7;
+}
+
+.sidebar-divider {
+  border-color: #e3e6ef;
+}
+
+.theme-light .sidebar-divider {
+  border-color: #e3e6ef;
+}
+
+.theme-dark .sidebar-divider {
+  border-color: #27354a;
+}
+
+.sidebar-section-label {
+  color: var(--text-sidebar-dimmed);
+}
+
+.sidebar-nav-item {
+  color: #586274;
+  background: transparent;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  min-height: 38px;
+}
+
+.sidebar-nav-item:hover {
+  background: #f6f5f9;
+  color: #434d5c;
+}
+
+.sidebar-nav-item.active {
+  color: #4c44e4;
+  background: #ead8ff;
+  border: 1px solid #c9abff;
+  box-shadow: none;
+}
+
+.sidebar-nav-item svg {
+  color: #6c7990;
+  transition: color 0.2s ease;
+}
+
+.sidebar-nav-item.active svg {
+  color: #4c44e4;
+}
+
+.sidebar-user-area {
+  margin-top: auto;
+  padding: 1rem 1.25rem 1rem;
+  border-top: 1px solid #e3e6ef;
+}
+
+.sidebar-user-area-inline {
+  margin-top: 1.35rem;
+  padding: 1.1rem 0 0;
+  border-top: 1px solid #bcc5d3;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.sidebar-user-initial {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #eee2ff;
+  color: #6d28d9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.82rem;
+  border: 1px solid #d6bcff;
+}
+
+.sidebar-user-name {
+  margin: 0;
+  color: #111827;
+  font-size: 14px;
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+.sidebar-user-role {
+  margin: 2px 0 0;
+  color: #6b7280;
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 500;
+  text-transform: none;
+}
+
+.sidebar-signout-btn {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.25rem 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 500;
+  font-size: 14px;
+  border: none;
+  background: transparent;
+  color: #3f4754;
+  cursor: pointer;
+}
+
+.sidebar-signout-btn svg {
+  color: #6b7280;
+}
+
+.sidebar-signout-btn:hover {
+  color: #4c44e4;
+}
+
+.sidebar-signout-btn:hover svg {
+  color: #4c44e4;
+}
+
+.sidebar-powered-label {
+  color: var(--text-sidebar-dimmed);
+}
+
+.sidebar-powered-name {
+  color: var(--text-sidebar);
+}
+
+/* Search input wrapper for inline button layout */
+.search-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.search-label span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.search-input-wrapper {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.search-input-wrapper input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-button {
+  white-space: nowrap;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  background: #4c44e4;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.search-button:hover {
+  background: #3d36c7;
+}

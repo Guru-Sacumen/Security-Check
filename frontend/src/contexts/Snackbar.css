@@ -1,0 +1,82 @@
+.snackbar {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  min-width: 300px;
+  max-width: 500px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 9999;
+  opacity: 0;
+  transition: all 0.3s ease-in-out;
+}
+
+.snackbar--visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+.snackbar--info {
+  border-left: 4px solid #2196F3;
+}
+
+.snackbar--success {
+  border-left: 4px solid #4CAF50;
+}
+
+.snackbar--error {
+  border-left: 4px solid #F44336;
+}
+
+.snackbar--warning {
+  border-left: 4px solid #FF9800;
+}
+
+.snackbar__content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+}
+
+.snackbar__message {
+  flex: 1;
+  font-size: 14px;
+  color: #333;
+  margin: 0;
+}
+
+.snackbar__close {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #666;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 12px;
+  line-height: 1;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.snackbar__close:hover {
+  opacity: 1;
+}
+
+/* Dark theme support */
+@media (prefers-color-scheme: dark) {
+  .snackbar {
+    background: #2d2d2d;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+  
+  .snackbar__message {
+    color: #fff;
+  }
+  
+  .snackbar__close {
+    color: #ccc;
+  }
+}
